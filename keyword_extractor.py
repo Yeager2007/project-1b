@@ -1,6 +1,4 @@
 from pathlib import Path
-import re
-import string
 
 def load_stop_words():
     """
@@ -63,7 +61,7 @@ def extract_keywords(text):
         text: Raw resume text.
 
     Returns:
-        Set of unique keywords.
+        Dictionary of keywords and their frequencies, sorted highest to lowest.
     """
 
     # Clean and tokenize the text
@@ -73,20 +71,14 @@ def extract_keywords(text):
     stop_words = load_stop_words()
 
     # Create a collection of keywords
-    keywords = set()
+    keywords = {}
 
     # Loop through the cleaned words
     for word in words:
         # Add words that are not stop words
         if word not in stop_words:
-            keywords.add(word)
+            keywords[word] = keywords.get(word, 0) + 1
 
-    return keywords
+    keywords_sorted = dict(sorted(keywords.items(), key=lambda x: x[1], reverse=True))
 
-sample = """
-I have experience with C++, C#, .NET, Node.js, JavaScript, Python,
-and CI/CD. I also have experience with SQL and Java.
-"""
-
-print(clean_text(sample))
-print(extract_keywords(sample))
+    return keywords_sorted
