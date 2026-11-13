@@ -1,5 +1,5 @@
-import requests
-from config import ADZUNA_APP_ID, ADZUNA_APP_KEY
+#import requests
+#from config import ADZUNA_APP_ID, ADZUNA_APP_KEY
 
 # Adzuna US job search endpoint
 ADZUNA_URL = "https://api.adzuna.com/v1/api/jobs/us/search/1"
