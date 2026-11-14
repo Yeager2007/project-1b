@@ -1,0 +1,59 @@
+from flask import Flask, render_template, request
+from resume_processor import process_resume
+from keyword_extractor import extract_keywords
+from job_matcher import get_top_matches
+import tempfile
+import os
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/upload", methods=["POST"])
+def upload():
+    # Get the uploaded file
+    file = request.files.get("resume")
+
+    # Validate the file
+    if not file or file.filename == "":
+        return "No file selected", 400
+
+    # Get and validate the file extension
+    suffix = os.path.splitext(file.filename)[1].lower()
+
+    if suffix not in [".pdf", ".docx"]:
+        return "Unsupported file type. Please upload a PDF or DOCX.", 400
+
+    # Create a temporary file
+    temp_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
+            file.save(temp_file)
+            temp_path = temp_file.name
+
+        # Process the resume
+        resume_text = process_resume(temp_path)
+
+        # Extract keywords
+        resume_keywords = extract_keywords(resume_text)
+
+        # Find matching jobs
+        matches = get_top_matches(resume_keywords)
+
+        # Display results
+        return render_template("results.html", matches=matches)
+
+    except Exception as e:
+        return f"Error processing resume: {e}", 500
+
+    finally:
+        # Delete the temporary file
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Matches</title>
+</head>
+<body>
+
+    <h1>Your Top Job Matches</h1>
+
+    {% if not matches %}
+        <p>No matching jobs found.</p>
+    {% else %}
+        {% for job in matches %}
+            <h2>{{ job.title }}</h2>
+            <p>Employer: {{ job.employer }}</p>
+            <p>Location: {{ job.location }}</p>
+            <p>Match: {{ "%.1f"|format(job.match_score * 100) }}%</p>
+            <p>Matched Keywords: {{ job.matched_keywords|join(", ") }}</p>
+            <a href="{{ job.link }}" target="_blank">View Job Posting</a>
+            <hr>
+        {% endfor %}
+    {% endif %}
+
+    <a href="/">Upload Another Resume</a>
+
+</body>
+</html>
