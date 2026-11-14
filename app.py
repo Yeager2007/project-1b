@@ -18,13 +18,19 @@ def upload():
 
     # Validate the file
     if not file or file.filename == "":
-        return "No file selected", 400
+        return render_template(
+            "error.html",
+            message="Please select a resume before submitting."
+        ), 400
 
     # Get and validate the file extension
     suffix = os.path.splitext(file.filename)[1].lower()
 
     if suffix not in [".pdf", ".docx"]:
-        return "Unsupported file type. Please upload a PDF or DOCX.", 400
+        return render_template(
+            "error.html",
+            message="Unsupported file type. Please upload a PDF or DOCX."
+        ), 400
 
     # Create a temporary file
     temp_path = None
@@ -47,7 +53,10 @@ def upload():
         return render_template("results.html", matches=matches)
 
     except Exception as e:
-        return f"Error processing resume: {e}", 500
+        return render_template(
+            "error.html",
+            message="We couldn't process your resume. Please check that it is a valid PDF or DOCX file."
+        ), 500
 
     finally:
         # Delete the temporary file
