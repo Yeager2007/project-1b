@@ -53,6 +53,8 @@ def upload():
         return render_template("results.html", matches=matches)
 
     except Exception as e:
+        app.logger.exception("Error processing uploaded resume")
+
         return render_template(
             "error.html",
             message="We couldn't process your resume. Please check that it is a valid PDF or DOCX file."

@@ -16,6 +16,21 @@
             <p>Employer: {{ job.employer or "Not provided" }}</p>
             <p>Location: {{ job.location or "Not provided" }}</p>
 
+            {% if job.salary_min is not none and job.salary_max is not none %}
+                {% if job.salary_min == job.salary_max %}
+                    <p>Salary: ${{ "{:,.0f}".format(job.salary_min) }}</p>
+                {% else %}
+                    <p>Salary: ${{ "{:,.0f}".format(job.salary_min) }}
+                    - ${{ "{:,.0f}".format(job.salary_max) }}</p>
+                {% endif %}
+            {% elif job.salary_min is not none %}
+                <p>Minimum Salary: ${{ "{:,.0f}".format(job.salary_min) }}</p>
+            {% elif job.salary_max is not none %}
+                <p>Maximum Salary: ${{ "{:,.0f}".format(job.salary_max) }}</p>
+            {% else %}
+                <p>Salary: Not provided</p>
+            {% endif %}
+
             <p class="match-score">
                 Match: {{ "%.1f"|format(job.match_score * 100) }}%
             </p>
@@ -27,21 +42,6 @@
             </a>
         </div>
     {% endfor %}
-
-    {% if job.salary_min and job.salary_max %}
-        {% if job.salary_min == job.salary_max %}
-            <p>Salary: ${{ "{:,.0f}".format(job.salary_min) }}</p>
-        {% else %}
-            <p>Salary: ${{ "{:,.0f}".format(job.salary_min) }}
-            - ${{ "{:,.0f}".format(job.salary_max) }}</p>
-        {% endif %}
-    {% elif job.salary_min %}
-        <p>Minimum Salary: ${{ "{:,.0f}".format(job.salary_min) }}</p>
-    {% elif job.salary_max %}
-        <p>Maximum Salary: ${{ "{:,.0f}".format(job.salary_max) }}</p>
-    {% else %}
-        <p>Salary: Not provided</p>
-    {% endif %}
 
     <div class="navigation">
         <a href="/" class="button">Upload Another Resume</a>
