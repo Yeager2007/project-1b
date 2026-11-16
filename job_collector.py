@@ -1,5 +1,5 @@
-#import requests
-#from config import ADZUNA_APP_ID, ADZUNA_APP_KEY
+import requests
+from config import ADZUNA_APP_ID, ADZUNA_APP_KEY
 
 # Adzuna US job search endpoint
 ADZUNA_URL = "https://api.adzuna.com/v1/api/jobs/us/search/1"
@@ -21,7 +21,9 @@ def fetch_jobs(query, results_per_page=20):
         "app_id": ADZUNA_APP_ID,
         "app_key": ADZUNA_APP_KEY,
         "results_per_page": results_per_page,
-        "what": query
+        "what": query,
+        "full_time": 1,
+        "content-type": "application/json"
     }
 
     # Send GET request to Adzuna
@@ -56,9 +58,13 @@ def normalize_job(job):
     source_id =  job.get("id")
 
     # Extract nested fields
-    employer =    job.get("company", {}).get("display_name")
+    employer = job.get("company") or {}
+    location = job.get("location") or {}
+
+    employer = employer.get("display_name")
+    location = location.get("display_name")
+
     description = job.get("description")
-    location =    job.get("location", {}).get("display_name")
     posted_date = job.get("created")
 
     # Validate required information

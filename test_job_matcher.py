@@ -1,63 +1,38 @@
-from job_matcher import (
-    calculate_match_score,
-    extract_job_keywords,
-    find_matched_keywords,
-    rank_jobs
-)
 
-resume_keywords = {
-    "python": 5,
-    "sql": 3,
-    "docker": 2
-}
-
-jobs = [
-    {
-        "title": "Python Developer",
-        "description": "Python Python SQL SQL Docker"
-    },
-    {
-        "title": "SQL Developer",
-        "description": "SQL SQL SQL Java"
-    },
-    {
-        "title": "Java Developer",
-        "description": "Java Java Java"
-    },
-    {
-        "title": "Full Stack Developer",
-        "description": "Python SQL JavaScript Docker"
-    },
-    {
-        "title": "Unknown Developer",
-        "description": None
-    }
-]
-
-from database import init_db, get_all_jobs
+from keyword_extractor import extract_keywords
 from job_matcher import get_top_matches
 
-# Make sure the database exists
-init_db()
+# Sample resume text for testing
+resume_text = """
+Python programming
+Software development
+Database management
+SQL
+Java
+Problem solving
+Web development
+"""
 
-# Check the database contents
-jobs = get_all_jobs()
-print(f"Number of jobs in database: {len(jobs)}")
+# Extract resume keywords
+resume_keywords = extract_keywords(resume_text)
 
-# Test matching against database jobs
-resume_keywords = {
-    "python": 5,
-    "sql": 3,
-    "docker": 2,
-    "javascript": 2
-}
+print("Resume keywords:")
+print(resume_keywords)
 
-print("\nTesting get_top_matches...")
-matches = get_top_matches(resume_keywords)
+# Find the top five matching jobs
+matches = get_top_matches(resume_keywords, top_n=5)
 
-for job in matches:
-    print(f"\nTitle: {job['title']}")
-    print(f"Employer: {job['employer']}")
-    print(f"Match Score: {job['match_score'] * 100:.1f}%")
-    print(f"Matched Keywords: {job['matched_keywords']}")
-    print(f"Link: {job['link']}")
+# Display the results
+print("\nTop Job Matches:")
+
+if not matches:
+    print("No jobs found in the database.")
+
+else:
+    for i, job in enumerate(matches, start=1):
+        print(f"\n{i}. {job['title']}")
+        print("Employer:", job["employer"])
+        print("Location:", job["location"])
+        print("Match Score:", f"{job['match_score'] * 100:.1f}%")
+        print("Matched Keywords:", ", ".join(job["matched_keywords"]))
+        print("Link:", job["link"])

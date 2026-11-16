@@ -85,25 +85,41 @@ def rank_jobs(resume_keywords, jobs, top_n=5):
 
     # Loop through each job
     for job in jobs:
-        # Extract keywords from the job description
         description = job["description"] or ""
+        title = job["title"] or ""
+
+        # Extract keywords from the description and title
         job_keywords = extract_job_keywords(description)
+        title_keywords = extract_job_keywords(title)
 
-        # Calculate the match score
-        match_score = calculate_match_score(resume_keywords, job_keywords)
+        # Calculate separate scores
+        description_score = calculate_match_score(
+            resume_keywords, job_keywords
+        )
 
-        # Find shared keywords
-        matched_keywords = find_matched_keywords(resume_keywords, job_keywords)
+        title_score = calculate_match_score(
+            resume_keywords, title_keywords
+        )
 
-        # Add the score and matched keywords to the job's information
+        # Give the description 80% weight and title 20%
+        match_score = (description_score * 0.80) + (title_score * 0.20)
+
+        # Include matches from both the title and description
+        matched_keywords = list(set(
+            find_matched_keywords(resume_keywords, job_keywords)
+            + find_matched_keywords(resume_keywords, title_keywords)
+        ))
+
         job["match_score"] = match_score
-        job["matched_keywords"] = matched_keywords
+        job["matched_keywords"] = sorted(matched_keywords)
+
         job_rankings.append(job)
 
-    # Sort jobs by match score, highest first
-    job_rankings.sort(key=lambda x: x["match_score"], reverse=True)
+    job_rankings.sort(
+        key=lambda x: x["match_score"],
+        reverse=True
+    )
 
-    # Return the top N jobs
     return job_rankings[:top_n]
 
 

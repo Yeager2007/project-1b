@@ -2,3 +2,4 @@ Flask
 requests
 python-docx
 pypdf
+python-dotenv

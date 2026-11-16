@@ -1,47 +1,35 @@
-from job_collector import normalize_job
-
-# Sample Adzuna job posting
-sample_job = {
-    "id": "12345",
-    "title": "Junior Software Developer",
-    "redirect_url": "https://example.com/job/12345",
-    "salary_min": 60000,
-    "salary_max": 80000,
-    "company": {
-        "display_name": "Example Company"
-    },
-    "description": "Develop and maintain software applications.",
-    "location": {
-        "display_name": "St. Louis, MO"
-    },
-    "created": "2026-11-12T10:00:00Z"
-}
-
-# Normalize the sample job
-result = normalize_job(sample_job)
-
-# Display the result
-print(result)
-
+from job_collector import fetch_jobs, normalize_job, collect_jobs
 from database import init_db, upsert_jobs, get_all_jobs
+
+# Search Adzuna for software developer jobs
+query = "software developer"
 
 # Initialize the database
 init_db()
 
-# Insert the normalized job
-count = upsert_jobs([result])
+# Test fetching raw jobs
+raw_jobs = fetch_jobs(query, results_per_page=5)
+print("Raw jobs retrieved:", len(raw_jobs))
+
+# Test normalizing one job
+if raw_jobs:
+    result = normalize_job(raw_jobs[0])
+    print("\nNormalized job:")
+    print(result)
+
+# Collect and normalize all jobs
+jobs = collect_jobs(query, results_per_page=5)
+print("\nValid jobs collected:", len(jobs))
+
+# Insert collected jobs into the database
+count = upsert_jobs(jobs)
 print("Jobs processed:", count)
 
 # Retrieve stored jobs
-jobs = get_all_jobs()
-print("Stored jobs:", jobs)
+stored_jobs = get_all_jobs()
+print("\nTotal jobs in database:", len(stored_jobs))
 
-# Change the existing job's title
-result["title"] = "Updated Software Developer"
-
-# Insert it again
-upsert_jobs([result])
-
-# Retrieve jobs again
-jobs = get_all_jobs()
-print("After update:", jobs)
+# Display the first stored job
+if stored_jobs:
+    print("\nFirst stored job:")
+    print(stored_jobs[0])
