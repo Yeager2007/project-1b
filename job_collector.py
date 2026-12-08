@@ -43,6 +43,24 @@ def fetch_jobs(query, results_per_page=20, requester=None):
     # Return the job results
     return data.get("results", [])
 
+def extract_job_information(job):
+    """Extract job fields from a raw Adzuna posting."""
+
+    employer = job.get("company") or {}
+    location = job.get("location") or {}
+
+    return {
+        "title": job.get("title"),
+        "link": job.get("redirect_url"),
+        "salary_min": job.get("salary_min"),
+        "salary_max": job.get("salary_max"),
+        "source_id": job.get("id"),
+        "employer": employer.get("display_name"),
+        "description": job.get("description"),
+        "location": location.get("display_name"),
+        "posted_date": job.get("created")
+    }
+
 def normalize_job(job):
     """
     Convert an Adzuna job posting into our standard format.
@@ -56,47 +74,33 @@ def normalize_job(job):
     """
 
     # Extract fields from the API response
-    title =      job.get("title")
-    link =       job.get("redirect_url")
-    salary_min = job.get("salary_min")
-    salary_max = job.get("salary_max")
-    source_id =  job.get("id")
-
-    # Extract nested fields
-    employer = job.get("company") or {}
-    location = job.get("location") or {}
-
-    employer = employer.get("display_name")
-    location = location.get("display_name")
-
-    description = job.get("description")
-    posted_date = job.get("created")
+    job_information = extract_job_information(job)
 
     # Validate required information
-    if not title or not link or not source_id:
+    if not all(job_information[key] for key in ("title", "link", "source_id")):
         return None
 
     # Clean up text fields
-    title = title.strip()
-    link = link.strip()
+    job_information["title"] = job_information["title"].strip()
+    job_information["link"] = job_information["link"].strip()
 
     # Convert salary values
-    salary_min = float(salary_min) if salary_min is not None else None
-    salary_max = float(salary_max) if salary_max is not None else None
+    salary_min = float(job_information["salary_min"]) if job_information["salary_min"] is not None else None
+    salary_max = float(job_information["salary_max"]) if job_information["salary_max"] is not None else None
 
     # Store salary as a tuple
     salary = (salary_min, salary_max)
 
     # Return standardized job dictionary
     return {
-        "title": title,
-        "link": link,
+        "title": job_information["title"],
+        "link": job_information["link"],
         "salary": salary,
-        "source_id": source_id,
-        "employer": employer,
-        "description": description,
-        "location": location,
-        "posted_date": posted_date
+        "source_id": job_information["source_id"],
+        "employer": job_information["employer"],
+        "description": job_information["description"],
+        "location": job_information["location"],
+        "posted_date": job_information["posted_date"]
     }
 
 def collect_jobs(query, results_per_page=20):

@@ -1,6 +1,6 @@
 
 import pytest
-from job_collector import fetch_jobs, normalize_job
+from job_collector import fetch_jobs, extract_job_information, normalize_job
 
 
 # Test fetch_jobs() using a mocked API response
@@ -76,6 +76,28 @@ def test_fetch_jobs_handles_http_error():
     with pytest.raises(Exception, match="HTTP Error"):
         fetch_jobs("software developer", requester=failing_requester)
 
+# Test that extract_job_information() correctly extracts fields from a raw job posting
+def test_extract_job_information():
+    raw_job = {
+        "title": "Software Engineer",
+        "redirect_url": "https://techcorp.com/jobs/123",
+        "salary_min": 80000,
+        "salary_max": 120000,
+        "id": "123",
+        "company": {"display_name": "Tech Corp"},
+        "description": "Develop and maintain software applications.",
+        "location": {"display_name": "New York, NY"}
+    }
+
+    job_info = extract_job_information(raw_job)
+    assert job_info["title"] == "Software Engineer"
+    assert job_info["link"] == "https://techcorp.com/jobs/123"
+    assert job_info["salary_min"] == 80000
+    assert job_info["salary_max"] == 120000
+    assert job_info["source_id"] == "123"
+    assert job_info["employer"] == "Tech Corp"
+    assert job_info["description"] == "Develop and maintain software applications."
+    assert job_info["location"] == "New York, NY"
 
 # Test normalize_job() with a valid job posting
 def test_normalize_job_valid_posting():
