@@ -4,17 +4,22 @@ from config import ADZUNA_APP_ID, ADZUNA_APP_KEY
 # Adzuna US job search endpoint
 ADZUNA_URL = "https://api.adzuna.com/v1/api/jobs/us/search/1"
 
-def fetch_jobs(query, results_per_page=20):
+def fetch_jobs(query, results_per_page=20, requester=None):
     """
     Request job postings from Adzuna.
 
     Parameters:
         query: Keywords used to search for jobs.
         results_per_page: Maximum number of results to retrieve.
+        requester: Optional custom request function for testing.
 
     Returns:
         List of raw job postings from the API.
     """
+
+    # Use requests.get if no requester was provided
+    if requester is None:
+        requester = requests.get
 
     # Set up API request parameters
     params = {
@@ -26,8 +31,8 @@ def fetch_jobs(query, results_per_page=20):
         "content-type": "application/json"
     }
 
-    # Send GET request to Adzuna
-    response = requests.get(ADZUNA_URL, params=params, timeout=15)
+    # Send the API request
+    response = requester(ADZUNA_URL, params=params, timeout=15)
 
     # Check response status
     response.raise_for_status()

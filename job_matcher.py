@@ -1,6 +1,5 @@
 
 from keyword_extractor import extract_keywords
-from database import get_all_jobs
 
 def extract_job_keywords(description):
     """
@@ -121,25 +120,3 @@ def rank_jobs(resume_keywords, jobs, top_n=5):
     )
 
     return job_rankings[:top_n]
-
-
-def get_top_matches(resume_keywords, top_n=5):
-    """
-    Retrieve jobs from the database and return the highest matches.
-
-    Parameters:
-        resume_keywords: Resume keyword-frequency dictionary.
-        top_n: Number of jobs to return.
-
-    Returns:
-        List of top matching jobs.
-    """
-
-    # Retrieve all jobs from the database
-    jobs = get_all_jobs()
-
-    # Rank the jobs
-    ranked_jobs = rank_jobs(resume_keywords, jobs, top_n)
-
-    # Return the results
-    return ranked_jobs

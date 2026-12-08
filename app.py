@@ -1,7 +1,8 @@
 from flask import Flask, render_template, request
+from database import get_all_jobs
 from resume_processor import process_resume
 from keyword_extractor import extract_keywords
-from job_matcher import get_top_matches
+from job_matcher import rank_jobs
 import tempfile
 import os
 
@@ -46,8 +47,11 @@ def upload():
         # Extract keywords
         resume_keywords = extract_keywords(resume_text)
 
+        # Fetch jobs from the database
+        jobs = get_all_jobs()
+
         # Find matching jobs
-        matches = get_top_matches(resume_keywords)
+        matches = rank_jobs(resume_keywords, jobs)
 
         # Display results
         return render_template("results.html", matches=matches)

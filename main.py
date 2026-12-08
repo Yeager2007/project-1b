@@ -1,6 +1,7 @@
+from database import get_all_jobs
 from resume_processor import process_resume
 from keyword_extractor import extract_keywords
-from job_matcher import get_top_matches
+from job_matcher import rank_jobs
 
 
 def display_results(matches):
@@ -44,8 +45,11 @@ def main():
     # Extract resume keywords
     resume_keywords = extract_keywords(resume_text)
 
+    # Fetch jobs from the database
+    jobs = get_all_jobs()
+
     # Find top job matches
-    matches = get_top_matches(resume_keywords)
+    matches = rank_jobs(resume_keywords, jobs)
 
     # Display results
     display_results(matches)
