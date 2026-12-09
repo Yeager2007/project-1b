@@ -92,7 +92,7 @@ def process_resume(file_path):
     elif file_extension == ".docx":
         extracted_text = extract_docx_text(file_path)
 
-    if not extracted_text:
+    if not extracted_text.strip():
         raise ValueError("No readable text found in the resume.")
 
     return extracted_text
