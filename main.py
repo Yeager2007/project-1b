@@ -1,8 +1,4 @@
-from database import get_all_jobs
-from resume_processor import process_resume
-from keyword_extractor import extract_keywords
-from job_matcher import rank_jobs
-
+from matching_pipeline import match_resume_file
 
 def display_results(matches):
     """
@@ -26,7 +22,6 @@ def display_results(matches):
         print(f"Posting link: {job['link']}")
         print("-" * 40)
 
-
 def main():
     """
     Main program entry point.
@@ -35,21 +30,12 @@ def main():
     # Get resume file path
     resume_file_path = input("Enter the path to your resume file: ")
 
-    # Process resume and extract text
+    # Get matching jobs
     try:
-        resume_text = process_resume(resume_file_path.strip())
+        matches = match_resume_file(resume_file_path)
     except Exception as e:
-        print(f"Error processing resume: {e}")
+        print(f"Error processing resume or finding matches: {e}")
         return
-
-    # Extract resume keywords
-    resume_keywords = extract_keywords(resume_text)
-
-    # Fetch jobs from the database
-    jobs = get_all_jobs()
-
-    # Find top job matches
-    matches = rank_jobs(resume_keywords, jobs)
 
     # Display results
     display_results(matches)

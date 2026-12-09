@@ -1,8 +1,5 @@
 from flask import Flask, render_template, request
-from database import get_all_jobs
-from resume_processor import process_resume
-from keyword_extractor import extract_keywords
-from job_matcher import rank_jobs
+from matching_pipeline import match_resume_file
 import tempfile
 import os
 
@@ -41,17 +38,8 @@ def upload():
             file.save(temp_file)
             temp_path = temp_file.name
 
-        # Process the resume
-        resume_text = process_resume(temp_path)
-
-        # Extract keywords
-        resume_keywords = extract_keywords(resume_text)
-
-        # Fetch jobs from the database
-        jobs = get_all_jobs()
-
-        # Find matching jobs
-        matches = rank_jobs(resume_keywords, jobs)
+        # Get matching jobs
+        matches = match_resume_file(temp_path)
 
         # Display results
         return render_template("results.html", matches=matches)
@@ -61,7 +49,7 @@ def upload():
 
         return render_template(
             "error.html",
-            message="We couldn't process your resume. Please check that it is a valid PDF or DOCX file."
+            message="An error occurred while processing the resume. Please try again."
         ), 500
 
     finally:
