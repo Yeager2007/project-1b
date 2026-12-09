@@ -27,7 +27,7 @@ def clean_text(text):
         text: The input text string.
 
     Returns:
-        List of cleaned words.
+        Dictionary of cleaned words and their frequencies.
     """
 
     # Convert to lowercase
@@ -36,7 +36,10 @@ def clean_text(text):
     # Split into individual words
     words = text.split()
 
-    cleaned_words = []
+    # Load stop words
+    stop_words = load_stop_words()
+
+    cleaned_words = {}
 
     punctuation = "!\"$%&'()*,-./:;<=>?@[\\]^_`{|}~"
 
@@ -47,8 +50,8 @@ def clean_text(text):
         # Remove punctuation from the beginning, except periods
         word = word.lstrip(punctuation.replace(".", ""))
 
-        if word and word != ".":
-            cleaned_words.append(word)
+        if word not in stop_words and word != ".":
+            cleaned_words[word] = cleaned_words.get(word, 0) + 1
 
     return cleaned_words
 
@@ -65,19 +68,7 @@ def extract_keywords(text):
     """
 
     # Clean and tokenize the text
-    words = clean_text(text)
-
-    # Load the stop words
-    stop_words = load_stop_words()
-
-    # Create a collection of keywords
-    keywords = {}
-
-    # Loop through the cleaned words
-    for word in words:
-        # Add words that are not stop words
-        if word not in stop_words:
-            keywords[word] = keywords.get(word, 0) + 1
+    keywords = clean_text(text)
 
     keywords_sorted = dict(sorted(keywords.items(), key=lambda x: x[1], reverse=True))
 

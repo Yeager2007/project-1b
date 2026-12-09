@@ -64,40 +64,35 @@ def extract_docx_text(file_path):
     # Combine and return the extracted text
     return "\n".join(text_list)
 
-def process_resume(file_path):
+def validate_resume_file(file_path):
     """
-    Process a resume file and extract its text.
-
-    Parameters:
-        file_path: Path to the resume file.
+    Validate that the resume exists and uses a supported format.
 
     Returns:
-        Extracted resume text as a string.
+        True if the file format is valid, False otherwise.
     """
-
-    # Convert file_path into a Path object
-    file_path = Path(file_path)
-
-    # Check whether the file exists
     if not file_path.exists() or not file_path.is_file():
         raise FileNotFoundError("File not found")
 
-    # Identify the file extension
+    return file_path.suffix.lower() in [".pdf", ".docx"]
+
+
+def process_resume(file_path):
+    file_path = Path(file_path)
+
+    if not validate_resume_file(file_path):
+        raise ValueError(
+            "Unsupported file format. Please provide a PDF or DOCX file."
+        )
+
     file_extension = file_path.suffix.lower()
 
-    # If PDF, call extract_pdf_text()
     if file_extension == ".pdf":
         extracted_text = extract_pdf_text(file_path)
-    # If DOCX, call extract_docx_text()
     elif file_extension == ".docx":
         extracted_text = extract_docx_text(file_path)
-    # Otherwise, raise an error for unsupported formats
-    else:
-        raise ValueError("Unsupported file format. Please provide a PDF or DOCX file.")
 
-    # Check whether any readable text was extracted
     if not extracted_text:
         raise ValueError("No readable text found in the resume.")
 
-    # Return the extracted text
     return extracted_text
